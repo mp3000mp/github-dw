@@ -6,8 +6,8 @@ import (
 
 	"github.com/google/go-github/v45/github"
 
-	"github.com/stretchr/testify/assert"
 	"github.com/migueleliasweb/go-github-mock/src/mock"
+	"github.com/stretchr/testify/assert"
 )
 
 func TestQuerySearchCodes(t *testing.T) {
@@ -17,33 +17,33 @@ func TestQuerySearchCodes(t *testing.T) {
 	mockedUserA := github.User{Login: github.String("userA")}
 	mockedUserB := github.User{Login: github.String("userB")}
 	mockedRepoA := github.Repository{
-		Fork: &f,
+		Fork:    &f,
 		HTMLURL: github.String("URLA"),
-		Name: github.String("repoA"),
-		Owner: &mockedUserA,
+		Name:    github.String("repoA"),
+		Owner:   &mockedUserA,
 		Private: &f,
 	}
 	mockedRepoB := github.Repository{
-		Fork: &f,
+		Fork:    &f,
 		HTMLURL: github.String("URLB"),
-		Name: github.String("repoB"),
-		Owner: &mockedUserB,
+		Name:    github.String("repoB"),
+		Owner:   &mockedUserB,
 		Private: &f,
 	}
 	mockedCodeResultA := github.CodeResult{
-		Path: github.String("pathA/test.txt"),
+		Path:       github.String("pathA/test.txt"),
 		Repository: &mockedRepoA,
-		SHA: github.String("SHAA"),
+		SHA:        github.String("SHAA"),
 	}
 	mockedCodeResultB := github.CodeResult{
-		Path: github.String("pathB/test.txt"),
+		Path:       github.String("pathB/test.txt"),
 		Repository: &mockedRepoB,
-		SHA: github.String("SHAB"),
+		SHA:        github.String("SHAB"),
 	}
 	mockedCodeResultC := github.CodeResult{
-		Path: github.String("pathC/other.txt"),
+		Path:       github.String("pathC/other.txt"),
 		Repository: &mockedRepoB,
-		SHA: github.String("SHAC"),
+		SHA:        github.String("SHAC"),
 	}
 	mockedCodeResults := []*github.CodeResult{
 		&mockedCodeResultA,
@@ -55,7 +55,7 @@ func TestQuerySearchCodes(t *testing.T) {
 		mock.WithRequestMatch(
 			mock.GetSearchCode,
 			github.CodeSearchResult{
-				Total: github.Int(1001),
+				Total:       github.Int(1001),
 				CodeResults: mockedCodeResults,
 			},
 		),
@@ -70,16 +70,16 @@ func TestQuerySearchCodes(t *testing.T) {
 		{
 			User: "userA",
 			Name: "repoA",
-			URL: "URLA",
+			URL:  "URLA",
 			Path: "pathA/test.txt",
-			SHA: "SHAA",
+			SHA:  "SHAA",
 		},
 		{
 			User: "userB",
 			Name: "repoB",
-			URL: "URLB",
+			URL:  "URLB",
 			Path: "pathB/test.txt",
-			SHA: "SHAB",
+			SHA:  "SHAB",
 		},
 	}
 	assert.Equal(expected, r)

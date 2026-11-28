@@ -5,10 +5,10 @@ import (
 )
 
 type packageJson struct {
-	Require map[string]string `json:"dependencies"`
-	DevRequire map[string]string `json:"devDependencies"`
+	Require     map[string]string `json:"dependencies"`
+	DevRequire  map[string]string `json:"devDependencies"`
 	PeerRequire map[string]string `json:"peerDependencies"`
-	Engines map[string]string `json:"engines"`
+	Engines     map[string]string `json:"engines"`
 }
 
 func ParsePackageJson(rawContent string) ([]Package, error) {

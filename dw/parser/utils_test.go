@@ -8,7 +8,7 @@ import (
 
 type TestIsPackageCase struct {
 	Expected bool
-	Case string
+	Case     string
 }
 
 func TestIsPackage(t *testing.T) {

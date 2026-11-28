@@ -10,7 +10,7 @@ import (
 
 type TestGetValidRangeCase struct {
 	Expected string
-	Case string
+	Case     string
 }
 
 // see https://devhints.io/semver
@@ -54,7 +54,7 @@ func TestGetValidRange(t *testing.T) {
 
 type TestCoerceCase struct {
 	Expected string
-	Case string
+	Case     string
 	PatchMin bool
 }
 

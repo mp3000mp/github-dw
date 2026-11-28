@@ -4,13 +4,18 @@ Guidance for Claude Code in this repo. Human documentation lives in `README.md`,
 
 ## Project memory
 
-At task start, read the indexes `.claude/decisions/README.md` and `.claude/wiki/README.md`, then only the relevant pages. Write only when the user asks or after something significant (rules in each folder's README). Where does a piece of information go?
+- At task start, read the indexes `.claude/decisions/README.md` and `.claude/wiki/README.md`, then only the relevant pages: they keep the why and the traps the code doesn't show, and each index line says when to read its page so you open only what's relevant.
+- Write to the memory only when the user asks or after something significant (rules in each folder's README): a short, accurate memory beats an exhaustive log.
+
+Where does a piece of information go?
 
 1. Needed for every task? → this `CLAUDE.md`
 2. Work for later? → a ticket in `backlog/` (rules and skeleton in `backlog/README.md`)
 3. A choice made with the user, and its why? → `.claude/decisions/` (never change one without asking)
 4. A pitfall or non-obvious fact? → `.claude/wiki/` (fix it yourself when it turns wrong)
 5. Readable in the code or in git? → nowhere. When in doubt: nowhere.
+
+Write every rule (here or in the memory) as one bullet in the imperative, followed by its *why* and, when there is one, the trap it avoids: `- Run PHP commands as uid 1000: as root they leave root-owned files in var/ that break the tests.` A rule without its why gets applied to the letter, and "fixed" when it looks odd.
 
 ## Overview
 
@@ -23,13 +28,13 @@ Finds GitHub projects by the dependencies they use: a Go crawler fills a datawar
 | `frontend/` | Vue 3 + TypeScript, Vite, Pinia, Vitest (Node: see `frontend/.nvmrc`) |
 | `deployment/` | `docker/` = dev env (MariaDB dev + test, Adminer, backend Apache/PHP, Go containers); `ansible/` = prod deployment |
 
-`todo.txt` (gitignored) is the user's personal notepad: not a spec, don't edit it.
+- Don't edit `todo.txt` (gitignored) or treat it as a spec: it is the user's personal notepad.
 
 ## Commands
 
 ### Docker dev env
 
-Everything server-side runs from `deployment/docker` (needs `deployment/docker/.env` from `.env.example`, and `dw/.env` from `dw/.env.example` for the crawler).
+- Run everything server-side from `deployment/docker`: its `docker-compose.yml` defines the dev services (needs `deployment/docker/.env` from `.env.example`, and `dw/.env` from `dw/.env.example` for the crawler).
 
 ### dw (Go)
 
@@ -44,7 +49,7 @@ Tests have no external dependency: GitHub API and DB are mocked.
 
 ### Backend
 
-The test DB host `mariadb_test` only resolves inside the Docker network, so run PHP in the `backend` container:
+- Run PHP in the `backend` container: the test DB host `mariadb_test` only resolves inside the Docker network.
 
 ```bash
 docker compose exec backend composer tu      # PHPUnit (tuc = HTML coverage)
@@ -69,29 +74,42 @@ npm run build           # type-check + vite build
 
 ### Related tests
 
-Don't run the whole suite while working, nor to say you're done: run the tests related to what changed, CI runs everything. If no related test is found, too bad, CI is there.
+- Don't run the whole suite while working, nor to say you're done: run the tests related to what changed, CI runs everything. If no related test is found, too bad, CI is there.
 - **Backend**: `src/X/Foo.php` is tested by `tests/X/FooTest.php` → `docker compose exec backend bin/phpunit tests/X/FooTest.php`. Shared base classes are named `*TestCase.php` so they don't look like tests of a source file.
 - **dw (Go)**: tests are `*_test.go` next to the code, so run the changed packages only: `docker compose run --rm dw_test go test -race -count=1 ./parser/...` (one path per changed package).
 - **Frontend**: `src/x/Foo.vue` is tested by `src/x/__tests__/Foo.vue.test.ts`, `src/x/foo.ts` by `src/x/__tests__/foo.test.ts`; Vitest finds the related tests through the import graph: `npx vitest related <changed files> --run`.
 
+### Writing tests
+
+- Reproduce a bug with a failing test before fixing it: a fix for a problem you never saw fail cannot be verified.
+- Revert-verify every new test: put the old code back for a moment and check that the test fails, with the expected error and not another one. A test that also passes on the old code protects existing behaviour, it does not prove the fix. Restore the fix and check `git diff` before going on.
+- When a fix has several parts, revert each one on its own: each part needs a test that fails without it.
+- Add or adapt tests with every behaviour change, and don't let coverage drop: untested code is code CI cannot protect, and a drop means a change slipped in without its safety net. CI prints the coverage; locally: `composer tuc` (backend), `npm run test:cov` (frontend).
+
 ### Before saying a change is done
 
-On the touched part: the static checks CI runs, plus the related tests above.
+- On the touched part, run the static checks CI runs, plus the related tests above: CI runs the same checks on every PR and push to `main` (`.github/workflows/`), and all must pass (`CONTRIBUTING.md`).
 - **dw**: `dw_lint`, related packages' tests
 - **Backend**: `composer csd`, `composer ps`, migrations + schema update in test env if the schema changed, related tests
 - **Frontend**: `npm run format:check`, `npm run lint:check`, `npm run lint:style`, `npm run type-check`, related tests
+
+### Hooks (`.claude/settings.json`, details in `.claude/hooks/checks.mjs`)
+
+- After each Edit/Write, the touched file is fixed: prettier (frontend `src/`) and eslint `--fix` (frontend), PHP CS Fixer (backend, if the container runs), gofmt (dw).
+- On Stop, if the working tree changed since the last green run: the checks above, part by part, on the changed files (dw: `gofmt -l` on the changed files, `go vet` and `go test -race` of the changed packages, on the host; `dw_lint` stays manual). A failure is sent back to you to fix (3 attempts max). If the `backend` container is not running, the backend part is skipped and the user is warned: say so in your summary too, nothing was checked on the PHP side.
 
 ## Architecture: what is not obvious
 
 - **Two owners for one database.** The `dw_*` tables belong to the Go crawler: their schema is the GORM models in `dw/model/model.go`, applied by `main.go migrate` (AutoMigrate). The backend maps the same tables as Doctrine entities (`backend/src/Entity`, `#[ORM\Table(name: 'dw_…')]`) but its migrations ignore them (`schema_filter: ~^(?!dw_)~` in `config/packages/doctrine.yaml`); Doctrine migrations only cover backend-owned tables (`user`, `messenger_messages`). **Changing a `dw_*` column means updating both the GORM model and the Doctrine entity.**
 - `dw/model/migrations/*.sql` are old hand-written SQL scripts, not run by any code.
 - GitHub API rate limits drive the crawler's design (search quota, 1 000-results cap worked around by iterating on file size, hardcoded 1 h wait after a 429): see `dw/README.md` before touching `dw/query` or `dw/worker`.
-- `errcheck` is disabled in golangci-lint on purpose: GORM calls leave errors unchecked in this codebase.
-- Frontend: one Pinia store per domain in `stores/`, API calls go through `helpers/apiRegistry.ts` (`ApiClient` instances registered in `main.ts`); tests live in `__tests__/` folders next to the code (see Related tests).
+- Keep `errcheck` disabled in golangci-lint: GORM calls leave errors unchecked on purpose in this codebase, so don't re-enable it without handling those calls (`.claude/decisions/general.md`).
+- Frontend: one Pinia store per domain in `stores/` (a component finds its state by the domain name, and each piece of data has a single owner, so two stores never hold diverging copies), API calls go through `helpers/apiRegistry.ts` (`ApiClient` instances registered in `main.ts`); tests live in `__tests__/` folders next to the code (see Related tests).
 
 ## Working conventions
 
-- Commit messages follow Conventional Commits (`feat:`, `fix:`, `perf:`, `chore:`, `refactor:`, `docs:`, `security:`).
-- **One concern per commit**: never bundle unrelated changes (a feature, a dependency upgrade and a deployment tweak are three commits). Memory and backlog updates go with the change they relate to.
-- Never push: it is denied in `.claude/settings.json`, the user pushes.
-- Write code in the style of the neighbouring code (PHP: `declare(strict_types=1)` in new files, Doctrine/Serializer attributes; Go: gofmt, existing package layout).
+- Commit messages follow Conventional Commits (`feat:`, `fix:`, `perf:`, `chore:`, `refactor:`, `docs:`, `security:`). The type of each commit reads at a glance in `git log`.
+- **One feature or fix per commit**, including what it needs to land: config, fixes required to make it pass, docs, memory and backlog updates. Split only what is unrelated (a dependency upgrade next to a feature, a drive-by refactor). Reading how a feature was built should not mean jumping between 15 commits.
+- **No AI attribution**: no `Co-Authored-By` trailer and no credit to Claude, Anthropic or any other AI tool, anywhere: code, commit messages, pull request titles and bodies, comments. The git history is not an advertising space.
+- Never push: it is denied in `.claude/settings.json`, the user pushes. The user reviews before publishing.
+- Code conventions not enforced by a tool: Doctrine and Serializer mapping are attributes; Go keeps the existing package layout (`declare(strict_types=1)` is enforced by PHP CS Fixer, gofmt by the hook and CI).

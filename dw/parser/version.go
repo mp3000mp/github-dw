@@ -2,9 +2,9 @@ package parser
 
 import (
 	"math"
-	"strings"
-	"strconv"
 	"regexp"
+	"strconv"
+	"strings"
 )
 
 // only support major, minor, patch
@@ -15,7 +15,7 @@ type VersionRange struct {
 	MaxMajor uint16
 	MaxMinor uint16
 	MaxPatch uint16
-	Valid bool
+	Valid    bool
 }
 
 type Semver struct {
@@ -156,8 +156,9 @@ func IsValidRange(vr VersionRange) bool {
 }
 
 // patchMin:
-//   if true, 1.* means 1.0.0
-//   if false, 1.* means 1.65535.65535
+//
+//	if true, 1.* means 1.0.0
+//	if false, 1.* means 1.65535.65535
 func Coerce(v string, patchMin bool) Semver {
 	r := Semver{Valid: false}
 
@@ -190,7 +191,7 @@ func Coerce(v string, patchMin bool) Semver {
 		minor, _ := strconv.Atoi(rs[3])
 		r.Minor = uint16(minor)
 	} else if !patchMin {
-		r.Major = r.Major+1
+		r.Major = r.Major + 1
 		r.Minor = 0
 		return r
 	}
@@ -201,7 +202,7 @@ func Coerce(v string, patchMin bool) Semver {
 		}
 		r.Patch = uint16(patch)
 	} else if !patchMin {
-		r.Minor = r.Minor+1
+		r.Minor = r.Minor + 1
 		r.Patch = 0
 	}
 	return r
@@ -210,7 +211,7 @@ func Coerce(v string, patchMin bool) Semver {
 func rangeGT(semver Semver, vr *VersionRange) {
 	vr.MinMajor = semver.Major
 	vr.MinMinor = semver.Minor
-	vr.MinPatch = semver.Patch+1
+	vr.MinPatch = semver.Patch + 1
 	vr.MaxMajor = math.MaxUint16
 	vr.MaxMinor = math.MaxUint16
 	vr.MaxPatch = math.MaxUint16
@@ -228,8 +229,8 @@ func rangeGTE(semver Semver, vr *VersionRange) {
 func rangeLT(semver Semver, vr *VersionRange) {
 	if semver.Major == 0 && semver.Minor == 0 && semver.Patch == 0 {
 		vr.Valid = false
- 		return
- 	}
+		return
+	}
 	vr.MinMajor = 0
 	vr.MinMinor = 0
 	vr.MinPatch = 0
@@ -244,7 +245,7 @@ func rangeLTE(semver Semver, vr *VersionRange) {
 	vr.MinPatch = 0
 	vr.MaxMajor = semver.Major
 	vr.MaxMinor = semver.Minor
-	vr.MaxPatch = semver.Patch+1
+	vr.MaxPatch = semver.Patch + 1
 	vr.Valid = true
 }
 func rangeTilde(semver Semver, vr *VersionRange) {
@@ -252,7 +253,7 @@ func rangeTilde(semver Semver, vr *VersionRange) {
 	vr.MinMinor = semver.Minor
 	vr.MinPatch = semver.Patch
 	vr.MaxMajor = semver.Major
-	vr.MaxMinor = semver.Minor+1
+	vr.MaxMinor = semver.Minor + 1
 	vr.MaxPatch = 0
 	vr.Valid = true
 }
@@ -263,13 +264,13 @@ func rangeCaret(semver Semver, vr *VersionRange) {
 	if semver.Major == 0 && semver.Minor == 0 {
 		vr.MaxMajor = semver.Major
 		vr.MaxMinor = semver.Minor
-		vr.MaxPatch = semver.Patch+1
+		vr.MaxPatch = semver.Patch + 1
 	} else if semver.Major == 0 {
 		vr.MaxMajor = semver.Major
-		vr.MaxMinor = semver.Minor+1
+		vr.MaxMinor = semver.Minor + 1
 		vr.MaxPatch = 0
 	} else {
-		vr.MaxMajor = semver.Major+1
+		vr.MaxMajor = semver.Major + 1
 		vr.MaxMinor = 0
 		vr.MaxPatch = 0
 	}

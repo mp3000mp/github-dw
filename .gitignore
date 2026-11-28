@@ -2,6 +2,7 @@
 /dw/pkg
 /dw/output
 /dw/log
+/dw/coverage.out
 /dw/.env
 
 /deployment/ansible/vars.yml

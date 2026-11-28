@@ -16,32 +16,32 @@ func TestNextPage(t *testing.T) {
 		wantSize    uint32
 	}{
 		{
-			name: "mid-range: increment page",
+			name:        "mid-range: increment page",
 			currentPage: 3, currentSize: 5, maxPage: 10,
 			wantPage: 4, wantSize: 5,
 		},
 		{
-			name: "page 10: reset and increment size",
+			name:        "page 10: reset and increment size",
 			currentPage: 10, currentSize: 5, maxPage: 15,
 			wantPage: 1, wantSize: 6,
 		},
 		{
-			name: "reached last page (< 10): reset and increment size",
+			name:        "reached last page (< 10): reset and increment size",
 			currentPage: 7, currentSize: 5, maxPage: 7,
 			wantPage: 1, wantSize: 6,
 		},
 		{
-			name: "page 10 equals last page: reset and increment size",
+			name:        "page 10 equals last page: reset and increment size",
 			currentPage: 10, currentSize: 5, maxPage: 10,
 			wantPage: 1, wantSize: 6,
 		},
 		{
-			name: "page 1 single-page result: reset and increment size",
+			name:        "page 1 single-page result: reset and increment size",
 			currentPage: 1, currentSize: 0, maxPage: 1,
 			wantPage: 1, wantSize: 1,
 		},
 		{
-			name: "page just before cap: increment page",
+			name:        "page just before cap: increment page",
 			currentPage: 9, currentSize: 2, maxPage: 15,
 			wantPage: 10, wantSize: 2,
 		},

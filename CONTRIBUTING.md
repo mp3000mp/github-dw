@@ -112,6 +112,6 @@ This repo is developed with [Claude Code](https://docs.anthropic.com/en/docs/cla
 | [`.claude/wiki/`](.claude/wiki/README.md) | Pitfalls and non-obvious context that would waste time to rediscover | Claude, kept up to date |
 | [`backlog/`](backlog/README.md) | Work for later, one file per ticket (problem, proposal, impact); deleted once done | Claude or the maintainer |
 | [`.claude/skills/memory-lint/`](.claude/skills/memory-lint/SKILL.md) | `/memory-lint`, run from time to time: checks the three folders above against their rules and against the code, fixes the wiki, and lists what needs the maintainer (decisions, duplicate or conflicting tickets) | Maintainer |
-| `.claude/settings.json` | Guardrails: Claude never pushes | Maintainer |
+| `.claude/settings.json`, `.claude/hooks/` | Guardrails: Claude never pushes; formatting on each edit, and lint, types and related tests on the changed files before Claude hands back | Maintainer |
 
 Why: the code says *how* and git says *when*; these files keep the *why* and the traps, so that the next session, human or AI, does not have to rediscover them. Each folder's README holds its rules.

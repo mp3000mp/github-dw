@@ -12,11 +12,11 @@ import (
 )
 
 type Context struct {
-	Mu            sync.Mutex
-	RateLimiterMu sync.Mutex
-	Client        *github.Client
-	Ctx           *context.Context
-	DB            *gorm.DB
+	Mu                   sync.Mutex
+	RateLimiterMu        sync.Mutex
+	Client               *github.Client
+	Ctx                  *context.Context
+	DB                   *gorm.DB
 	PreroutineLastReload time.Time
 	PreroutineRunning    bool
 	Routine1PackageType  *model.PackageTypeFile

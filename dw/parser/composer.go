@@ -6,7 +6,7 @@ import (
 )
 
 type composerJson struct {
-	Require map[string]string `json:"require"`
+	Require    map[string]string `json:"require"`
 	DevRequire map[string]string `json:"require-dev"`
 }
 

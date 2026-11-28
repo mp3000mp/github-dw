@@ -6,8 +6,8 @@ import (
 
 	"github.com/google/go-github/v45/github"
 
-	"github.com/stretchr/testify/assert"
 	"github.com/migueleliasweb/go-github-mock/src/mock"
+	"github.com/stretchr/testify/assert"
 )
 
 func TestQueryBlob(t *testing.T) {
