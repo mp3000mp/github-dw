@@ -4,7 +4,7 @@ namespace App\Tests\Command;
 
 use App\Entity\User;
 
-class CreateUserCommandTest extends AbstractCommandTest
+class CreateUserCommandTest extends AbstractCommandTestCase
 {
     /**
      * @dataProvider providerExecute

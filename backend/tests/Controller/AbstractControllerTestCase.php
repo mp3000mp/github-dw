@@ -8,7 +8,7 @@ use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Response;
 
-abstract class AbstractControllerTest extends WebTestCase
+abstract class AbstractControllerTestCase extends WebTestCase
 {
     use TestUtilsTrait;
 

@@ -35,11 +35,11 @@ jobs:
 
       - name: Format
         working-directory: ${{ env.DIRECTORY }}
-        run: npm run format
+        run: npm run format:check
 
       - name: Lint
         working-directory: ${{ env.DIRECTORY }}
-        run: npm run lint
+        run: npm run lint:check
 
       - name: Lint styles
         working-directory: ${{ env.DIRECTORY }}

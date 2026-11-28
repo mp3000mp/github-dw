@@ -4,7 +4,7 @@ namespace App\Tests\Controller;
 
 use App\Entity\User;
 
-class UserControllerTest extends AbstractControllerTest
+class UserControllerTest extends AbstractControllerTestCase
 {
     public function testIndexOk(): void
     {

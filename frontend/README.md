@@ -4,7 +4,7 @@ Vue 3 + TypeScript + Vite.
 
 ## Requirements
 
-Node 22 (see `.nvmrc`).
+Node 24 (see `.nvmrc`).
 
 ## Project setup
 ```

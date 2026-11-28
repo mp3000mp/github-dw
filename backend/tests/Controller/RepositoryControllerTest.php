@@ -4,7 +4,7 @@ namespace App\Tests\Controller;
 
 use App\Entity\Package;
 
-class RepositoryControllerTest extends AbstractControllerTest
+class RepositoryControllerTest extends AbstractControllerTestCase
 {
     /**
      * @dataProvider providerSearch

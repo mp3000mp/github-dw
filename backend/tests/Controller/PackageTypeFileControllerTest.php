@@ -4,7 +4,7 @@ namespace App\Tests\Controller;
 
 use App\Entity\PackageTypeFile;
 
-class PackageTypeFileControllerTest extends AbstractControllerTest
+class PackageTypeFileControllerTest extends AbstractControllerTestCase
 {
     public function testAuth(): void
     {

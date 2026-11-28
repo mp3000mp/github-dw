@@ -4,7 +4,7 @@ namespace App\Tests\Command;
 
 use Symfony\Component\Console\Command\Command;
 
-class HealthCheckCommandTest extends AbstractCommandTest
+class HealthCheckCommandTest extends AbstractCommandTestCase
 {
     public function testExecute(): void
     {

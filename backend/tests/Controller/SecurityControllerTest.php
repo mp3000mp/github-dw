@@ -2,7 +2,7 @@
 
 namespace App\Tests\Controller;
 
-class SecurityControllerTest extends AbstractControllerTest
+class SecurityControllerTest extends AbstractControllerTestCase
 {
     public function testLoginError(): void
     {

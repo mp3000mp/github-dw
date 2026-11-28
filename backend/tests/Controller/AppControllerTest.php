@@ -2,7 +2,7 @@
 
 namespace App\Tests\Controller;
 
-class AppControllerTest extends AbstractControllerTest
+class AppControllerTest extends AbstractControllerTestCase
 {
     public function testInfo(): void
     {
@@ -25,5 +25,13 @@ class AppControllerTest extends AbstractControllerTest
             'username' => 'admin',
             'roles' => ['ROLE_ADMIN', 'ROLE_USER'],
         ], $jsonResponse);
+    }
+
+    public function testError404(): void
+    {
+        $this->client->request('GET', '/api/does/not/exist');
+        $this->assertResponseCode(404);
+        $jsonResponse = $this->getResponseJson($this->client->getResponse());
+        self::assertEquals('No route found for "GET http://localhost/api/does/not/exist"', $jsonResponse['message']);
     }
 }

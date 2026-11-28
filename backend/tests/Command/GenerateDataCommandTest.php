@@ -8,7 +8,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 
-class GenerateDataCommandTest extends AbstractCommandTest
+class GenerateDataCommandTest extends AbstractCommandTestCase
 {
     public function testExecute(): void
     {

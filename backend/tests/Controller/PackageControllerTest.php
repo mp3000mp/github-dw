@@ -2,7 +2,7 @@
 
 namespace App\Tests\Controller;
 
-class PackageControllerTest extends AbstractControllerTest
+class PackageControllerTest extends AbstractControllerTestCase
 {
     public function testAutocomplete(): void
     {
