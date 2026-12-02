@@ -49,7 +49,7 @@ Tests have no external dependency: GitHub API and DB are mocked.
 
 ### Backend
 
-- Run PHP in the `backend` container: the test DB host `mariadb_test` only resolves inside the Docker network.
+- Run PHP in the `backend` container: the host may have no PHP, or an older one than the `>=8.5` required, which gives false errors; and the test DB host `mariadb_test` only resolves inside the Docker network.
 
 ```bash
 docker compose exec backend composer tu      # PHPUnit (tuc = HTML coverage)
@@ -84,11 +84,15 @@ npm run build           # type-check + vite build
 - Reproduce a bug with a failing test before fixing it: a fix for a problem you never saw fail cannot be verified.
 - Revert-verify every new test: put the old code back for a moment and check that the test fails, with the expected error and not another one. A test that also passes on the old code protects existing behaviour, it does not prove the fix. Restore the fix and check `git diff` before going on.
 - When a fix has several parts, revert each one on its own: each part needs a test that fails without it.
-- Add or adapt tests with every behaviour change, and don't let coverage drop: untested code is code CI cannot protect, and a drop means a change slipped in without its safety net. CI prints the coverage; locally: `composer tuc` (backend), `npm run test:cov` (frontend).
+- Add or adapt tests with every behaviour change: untested code is code CI cannot protect.
+- Check that the lines you added or changed are covered by the related tests, comparing the uncovered lines with `git diff`: they are what makes the overall coverage drop, and this needs no full run. Only the related tests count, so a file mostly tested elsewhere looks less covered than it is. CI prints the overall coverage (`composer tuci`, `npm run test:cov` and `go test -coverprofile`, compared by Codecov).
+  - Backend: `.claude/scripts/php-coverage.sh backend/src/X/Foo.php` (from the repo root).
+  - Frontend: `npx vitest related <files> --run --coverage --coverage.include=<file> --coverage.reporter=text`, one `--coverage.include` per file (a list after the `=` would be taken as test filters).
+  - dw: `go test -count=1 -coverprofile=/tmp/dw.cover ./<pkg>/` from `dw/` (one path per changed package), then `grep ' 0$' /tmp/dw.cover` lists the uncovered blocks (`file:startLine.col,endLine.col statements 0`).
 
 ### Before saying a change is done
 
-- On the touched part, run the static checks CI runs, plus the related tests above: CI runs the same checks on every PR and push to `main` (`.github/workflows/`), and all must pass (`CONTRIBUTING.md`).
+- Make the static checks CI runs and the related tests above pass on the touched part: CI runs the same checks on every PR and push to `main` (`.github/workflows/`), and all must pass (`CONTRIBUTING.md`).
 - **dw**: `dw_lint`, related packages' tests
 - **Backend**: `composer csd`, `composer ps`, migrations + schema update in test env if the schema changed, related tests
 - **Frontend**: `npm run format:check`, `npm run lint:check`, `npm run lint:style`, `npm run type-check`, related tests
@@ -97,6 +101,7 @@ npm run build           # type-check + vite build
 
 - After each Edit/Write, the touched file is fixed: prettier (frontend `src/`) and eslint `--fix` (frontend), PHP CS Fixer (backend, if the container runs), gofmt (dw).
 - On Stop, if the working tree changed since the last green run: the checks above, part by part, on the changed files (dw: `gofmt -l` on the changed files, `go vet` and `go test -race` of the changed packages, on the host; `dw_lint` stays manual). A failure is sent back to you to fix (3 attempts max). If the `backend` container is not running, the backend part is skipped and the user is warned: say so in your summary too, nothing was checked on the PHP side.
+- Let the Stop hook run these checks when you finish: run them yourself only to iterate, or when the hook skipped a step or hooks are off. Run by hand just before finishing, they run twice.
 
 ## Architecture: what is not obvious
 
@@ -110,6 +115,7 @@ npm run build           # type-check + vite build
 
 - Commit messages follow Conventional Commits (`feat:`, `fix:`, `perf:`, `chore:`, `refactor:`, `docs:`, `security:`). The type of each commit reads at a glance in `git log`.
 - **One feature or fix per commit**, including what it needs to land: config, fixes required to make it pass, docs, memory and backlog updates. Split only what is unrelated (a dependency upgrade next to a feature, a drive-by refactor). Reading how a feature was built should not mean jumping between 15 commits.
-- **No AI attribution**: no `Co-Authored-By` trailer and no credit to Claude, Anthropic or any other AI tool, anywhere: code, commit messages, pull request titles and bodies, comments. The git history is not an advertising space.
+- **No AI attribution**: no `Co-Authored-By` trailer and no authorship credit to Claude, Anthropic or any other AI tool in code, commit messages, pull request titles and bodies, or comments. The git history is not an advertising space. Documenting the tooling (`CLAUDE.md`, `.claude/`, a README section on working with Claude Code) is not credit: keep it.
+- Commit only when the user asks: they review the working tree before anything enters the history, and signing needs their GPG key unlocked.
 - Never push: it is denied in `.claude/settings.json`, the user pushes. The user reviews before publishing.
 - Code conventions not enforced by a tool: Doctrine and Serializer mapping are attributes; Go keeps the existing package layout (`declare(strict_types=1)` is enforced by PHP CS Fixer, gofmt by the hook and CI).
