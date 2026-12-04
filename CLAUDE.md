@@ -111,11 +111,19 @@ npm run build           # type-check + vite build
 - Keep `errcheck` disabled in golangci-lint: GORM calls leave errors unchecked on purpose in this codebase, so don't re-enable it without handling those calls (`.claude/decisions/general.md`).
 - Frontend: one Pinia store per domain in `stores/` (a component finds its state by the domain name, and each piece of data has a single owner, so two stores never hold diverging copies), API calls go through `helpers/apiRegistry.ts` (`ApiClient` instances registered in `main.ts`); tests live in `__tests__/` folders next to the code (see Related tests).
 
+## Big changes
+
+- Treat a change as big when it changes a `dw_*` table or another schema, an API contract or what the crawler queries from GitHub, adds a domain, or spans two of `dw/`, `backend/` and `frontend/`; the user can force it or skip it in a word. Just do the rest (fixes, small features): on a small diff a review cycle costs more than it catches.
+- For a big change, write the plan in `.claude/plans/<topic>.md` with the current vs target behaviour when it is not trivial: the user validates a change of behaviour, not only code, and that is where regressions hide.
+- Run `/review-plan` on your own once the plan is written and wait for the user to settle it; run `/review-code` on your own once the code is done: three reviewers with separate angles catch what one pass anchored on its own plan misses.
+- Treat the plan as a working file, not memory: `/review-code` moves out of it what must last, then deletes it, otherwise it drifts from the code.
+
 ## Working conventions
 
 - Commit messages follow Conventional Commits (`feat:`, `fix:`, `perf:`, `chore:`, `refactor:`, `docs:`, `security:`). The type of each commit reads at a glance in `git log`.
 - **One feature or fix per commit**, including what it needs to land: config, fixes required to make it pass, docs, memory and backlog updates. Split only what is unrelated (a dependency upgrade next to a feature, a drive-by refactor). Reading how a feature was built should not mean jumping between 15 commits.
 - **No AI attribution**: no `Co-Authored-By` trailer and no authorship credit to Claude, Anthropic or any other AI tool in code, commit messages, pull request titles and bodies, or comments. The git history is not an advertising space. Documenting the tooling (`CLAUDE.md`, `.claude/`, a README section on working with Claude Code) is not credit: keep it.
-- Commit only when the user asks: they review the working tree before anything enters the history, and signing needs their GPG key unlocked.
+- Commit a big change yourself once the user has settled the `/review-code` report and done the checks by hand: they reviewed it through that report. Anything else, commit only when the user asks: without a review cycle, they review the working tree before anything enters the history.
+- If signing fails, stop and ask the user to unlock their GPG key; never bypass signing (`--no-gpg-sign`, `-c commit.gpgsign=false`): unsigned commits would enter the history.
 - Never push: it is denied in `.claude/settings.json`, the user pushes. The user reviews before publishing.
 - Code conventions not enforced by a tool: Doctrine and Serializer mapping are attributes; Go keeps the existing package layout (`declare(strict_types=1)` is enforced by PHP CS Fixer, gofmt by the hook and CI).

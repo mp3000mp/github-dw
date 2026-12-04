@@ -1,4 +1,4 @@
-// Shared engine of the Claude hooks: the same file in every repo.
+// Shared engine of the Claude hooks.
 // What to run lives in ./checks.mjs (one entry per part of the repo).
 import { spawnSync } from 'node:child_process'
 import { join } from 'node:path'

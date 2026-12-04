@@ -2,7 +2,7 @@
 
 Work items noted for later: one file per ticket, named `YYYY-MM-DD-topic.md` (creation date), and listed below.
 
-A finished or abandoned ticket is deleted (git keeps the history); if abandoned, one line in the commit message or in the wiki says why.
+A finished or abandoned ticket is deleted (git keeps the history). Before deleting it, offer the user to move into `.claude/decisions/` its choices and rejected alternatives (finished), or why it was abandoned: a rejected approach is a decision, and once the file is gone nobody reads it again.
 
 ## Ticket skeleton
 
