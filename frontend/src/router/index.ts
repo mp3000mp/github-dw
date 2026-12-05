@@ -1,8 +1,8 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import type { RouteRecordRaw } from 'vue-router'
-import HomePage from '../views/HomePage.vue'
-import LoginPage from '../views/LoginPage.vue'
-import { state as securityState } from '@/stores/security/state'
+import HomePage from '@/views/HomePage.vue'
+import LoginPage from '@/views/LoginPage.vue'
+import { useSecurityStore } from '@/stores/security'
 
 const routes: Array<RouteRecordRaw> = [
   {
@@ -15,7 +15,7 @@ const routes: Array<RouteRecordRaw> = [
     name: 'login',
     component: LoginPage,
     beforeEnter: (to, from, next) => {
-      if (securityState.me.roles.includes('ROLE_ADMIN')) {
+      if (useSecurityStore().getRoles.includes('ROLE_ADMIN')) {
         next({ name: 'admin' })
       } else {
         next()
@@ -26,9 +26,9 @@ const routes: Array<RouteRecordRaw> = [
     path: '/admin',
     name: 'admin',
     // code-splitting
-    component: () => import('../views/AdminPage.vue'),
+    component: () => import('@/views/AdminPage.vue'),
     beforeEnter: (to, from, next) => {
-      if (securityState.me.roles.includes('ROLE_ADMIN')) {
+      if (useSecurityStore().getRoles.includes('ROLE_ADMIN')) {
         next()
       } else {
         next({ name: 'home' })
@@ -39,7 +39,7 @@ const routes: Array<RouteRecordRaw> = [
     path: '/about',
     name: 'about',
     // code-splitting
-    component: () => import('../views/AboutPage.vue')
+    component: () => import('@/views/AboutPage.vue')
   }
 ]
 
