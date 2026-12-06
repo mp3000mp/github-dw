@@ -126,4 +126,4 @@ npm run build           # type-check + vite build
 - Commit a big change yourself once the user has settled the `/review-code` report and done the checks by hand: they reviewed it through that report. Anything else, commit only when the user asks: without a review cycle, they review the working tree before anything enters the history.
 - If signing fails, stop and ask the user to unlock their GPG key; never bypass signing (`--no-gpg-sign`, `-c commit.gpgsign=false`): unsigned commits would enter the history.
 - Never push: it is denied in `.claude/settings.json`, the user pushes. The user reviews before publishing.
-- Code conventions not enforced by a tool: Doctrine and Serializer mapping are attributes; Go keeps the existing package layout (`declare(strict_types=1)` is enforced by PHP CS Fixer, gofmt by the hook and CI).
+- Code conventions not enforced by a tool: Serializer mapping is attributes, not YAML/XML files (Doctrine mapping already is: ORM 3 has no annotations and `doctrine.yaml` reads attributes); Go keeps the existing package layout (`declare(strict_types=1)` is enforced by PHP CS Fixer, gofmt by the hook and CI).

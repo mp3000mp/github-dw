@@ -1,10 +1,20 @@
 flag_management:
   default_rules:
     carryforward: true
+    statuses:
+      # Changed lines must be covered at least as well as the rest of the code.
+      - type: patch
+        target: auto
   individual_flags:
     - name: dw
       carryforward: true
+      paths:
+        - dw/
     - name: backend
       carryforward: true
+      paths:
+        - backend/src/
     - name: frontend
       carryforward: true
+      paths:
+        - frontend/src/

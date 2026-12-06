@@ -28,4 +28,4 @@ Keep it as short as the topic allows: an `idea` can stop at Problem; a `ready` t
 
 ## Tickets
 
-None yet.
+- [2026-12-05-check-gorm-doctrine-schema.md](2026-12-05-check-gorm-doctrine-schema.md): check in CI that the Doctrine entities match the GORM `dw_*` schema
