@@ -110,6 +110,7 @@ npm run build           # type-check + vite build
 - GitHub API rate limits drive the crawler's design (search quota, 1 000-results cap worked around by iterating on file size, hardcoded 1 h wait after a 429): see `dw/README.md` before touching `dw/query` or `dw/worker`.
 - Keep `errcheck` disabled in golangci-lint: GORM calls leave errors unchecked on purpose in this codebase, so don't re-enable it without handling those calls (`.claude/decisions/general.md`).
 - Frontend: one Pinia store per domain in `stores/` (a component finds its state by the domain name, and each piece of data has a single owner, so two stores never hold diverging copies), API calls go through `helpers/apiRegistry.ts` (`ApiClient` instances registered in `main.ts`); tests live in `__tests__/` folders next to the code (see Related tests).
+- Follow `frontend/STYLEGUIDE.md` for any new page or style: colours come from `_vars.scss`, never a hex value, so the palette stays changeable in one place.
 
 ## Big changes
 

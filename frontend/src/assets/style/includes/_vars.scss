@@ -1,13 +1,18 @@
-$grey: #233144;
+// Design tokens: see frontend/STYLEGUIDE.md before adding a colour.
 
-$danger-color: #b32727;
-$success-color: #41bb2a;
-$warning-color: #cc8800;
+// surfaces
+$body-bg: #001229; // page background
+$block-bg: #001b3d; // header, footer, .app-block
+$grey: #233144; // borders, disabled fields
 
-$body-bg: #001229;
-$body-color: #ffeac2;
+// text
+$body-color: #ffeac2; // all text, including titles
 
+// accent (links, buttons, selection)
 $link-color: #cc8800;
 $link-color-hover: #ffa90a;
 
-$block-bg: #001b3d;
+// states
+$danger-color: #b32727;
+$success-color: #41bb2a;
+$warning-color: #cc8800;

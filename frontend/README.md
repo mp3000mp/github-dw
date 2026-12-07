@@ -1,6 +1,6 @@
 # frontend
 
-Vue 3 + TypeScript + Vite.
+Vue 3 + TypeScript + Vite. Colours, typography and a new-page skeleton: [STYLEGUIDE.md](STYLEGUIDE.md).
 
 ## Requirements
 

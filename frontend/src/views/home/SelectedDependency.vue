@@ -91,6 +91,8 @@ onMounted(() => {
 </template>
 
 <style lang="scss">
+@use '@/assets/style/includes/vars' as *;
+
 .editable-version {
   width: 40px;
   height: 15px;
@@ -98,7 +100,7 @@ onMounted(() => {
 
 input {
   &.is-invalid {
-    border: 1px solid #b32727;
+    border: 1px solid $danger-color;
   }
 }
 </style>

@@ -87,6 +87,8 @@ watch(
 </template>
 
 <style lang="scss">
+@use '@/assets/style/includes/vars' as *;
+
 .acs {
   position: relative;
   width: 100%;
@@ -102,7 +104,7 @@ watch(
   cursor: pointer;
   max-height: 160px;
   overflow-y: auto;
-  background-color: #001229;
+  background-color: $body-bg;
   border: 1px solid rgba(222, 222, 222, 0.5);
   border-bottom-left-radius: 6px;
   border-bottom-right-radius: 6px;
@@ -111,11 +113,11 @@ watch(
     padding: 0.2rem 0.5rem;
 
     &:hover {
-      background-color: #cc8800;
+      background-color: $link-color;
     }
 
     &.selected {
-      background-color: #ffa90a;
+      background-color: $link-color-hover;
     }
   }
 }
